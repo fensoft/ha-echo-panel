@@ -1,0 +1,42 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.fensoft.echopanel" android:versionCode="19" android:versionName="2.3.2">
+    <uses-sdk android:minSdkVersion="25" android:targetSdkVersion="25" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.DUMP" />
+    <uses-permission android:name="com.amazon.knight.hds.permission.GET_HUMAN_PRESENCE_EVENTS" />
+    <uses-permission android:name="amazon.speech.permission.SEND_DATA_TO_ALEXA" />
+    <uses-permission android:name="amazon.permission.TEXT_TO_ALEXA" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <application android:name=".PanelApplication" android:label="Echo Panel" android:icon="@drawable/ic_apps"
+        android:theme="@android:style/Theme.Material.NoActionBar"
+        android:allowBackup="false" android:supportsRtl="true">
+        <service android:name=".TelemetryService" android:exported="false" />
+        <service android:name=".AutoReturnService" android:exported="false" />
+        <service android:name=".PresenceLightService" android:exported="false" />
+        <activity android:name=".AlexaTestActivity" android:exported="false" />
+        <activity android:name=".AlexaActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <receiver android:name=".PanelAdmin" android:label="@string/admin_label" android:permission="android.permission.BIND_DEVICE_ADMIN" android:exported="true">
+            <meta-data android:name="android.app.device_admin" android:resource="@xml/panel_admin" />
+            <intent-filter><action android:name="android.app.action.DEVICE_ADMIN_ENABLED" /></intent-filter>
+        </receiver>
+        <activity android:name=".SettingsActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".TransferActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".AppBrowserActivity" android:exported="false"
+            android:configChanges="orientation|screenSize" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize" android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter android:priority="50">
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

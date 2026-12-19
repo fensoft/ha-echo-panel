@@ -1,0 +1,79 @@
+name: Android build and tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android toolchain
+        run: |
+          sdkmanager 'platforms;android-29' 'build-tools;35.0.0'
+          if ($LASTEXITCODE -ne 0) { throw 'SDK installation failed' }
+      - name: Download host-test JSON library
+        run: |
+          New-Item -ItemType Directory -Force work/tools | Out-Null
+          $url = 'https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar'
+          Invoke-WebRequest $url -OutFile work/tools/json.jar
+          $expected = '3CF6CD6892E32E2B4C1C39E0F52F5248A2F5B37646FDFBB79A66B46B618414ED'
+          if ((Get-FileHash work/tools/json.jar -Algorithm SHA256).Hash -ne $expected) {
+            throw 'JSON dependency checksum mismatch'
+          }
+      - name: Restore persistent signing key
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SIGNING_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if (!$env:KEYSTORE_BASE64 -or !$env:SIGNING_PASSWORD) {
+            throw 'Run Initialize APK signing first. Release builds never fall back to a temporary key.'
+          }
+          $key = Join-Path $env:RUNNER_TEMP 'echo-panel-signing.p12'
+          [IO.File]::WriteAllBytes($key, [Convert]::FromBase64String($env:KEYSTORE_BASE64))
+          "ECHO_SIGNING_KEYSTORE=$key" >> $env:GITHUB_ENV
+      - name: Build APK and run unit and translation tests
+        env:
+          ECHO_SIGNING_PASSWORD: ${{ github.event_name != 'pull_request' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
+        run: |
+          ./launcher/build.ps1 -Jdk $env:JAVA_HOME `
+            -BuildTools "$env:ANDROID_HOME/build-tools/35.0.0" `
+            -AndroidJar "$env:ANDROID_HOME/platforms/android-29/android.jar"
+      - name: Run JSON integration tests
+        run: |
+          ./launcher/tests/run-json-tests.ps1 -Jdk $env:JAVA_HOME `
+            -JsonJar "$pwd/work/tools/json.jar" `
+            -AndroidJar "$env:ANDROID_HOME/platforms/android-29/android.jar"
+      - name: Upload test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: echo-panel-ci-${{ github.run_number }}
+          path: work/build/echo-panel.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Remove signing material
+        if: always()
+        run: |
+          $key = Join-Path $env:RUNNER_TEMP 'echo-panel-signing.p12'
+          if (Test-Path -LiteralPath $key) { Remove-Item -LiteralPath $key -Force }

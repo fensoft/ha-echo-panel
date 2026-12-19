@@ -1,0 +1,54 @@
+name: Initialize APK signing
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: initialize-apk-signing
+  cancel-in-progress: false
+
+jobs:
+  initialize:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: windows-2022
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Generate and store signing identity once
+        env:
+          GH_TOKEN: ${{ secrets.SIGNING_ADMIN_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (!$env:GH_TOKEN) { throw 'Set SIGNING_ADMIN_TOKEN with repository Secrets read/write permission first.' }
+          $names = gh secret list --repo $env:GH_REPO --json name --jq '.[].name'
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect repository secrets.' }
+          if ($names -contains 'ANDROID_KEYSTORE_BASE64' -or $names -contains 'ANDROID_KEYSTORE_PASSWORD') {
+            throw 'Signing secrets already exist (or initialization was partial). Refusing to replace the signing identity.'
+          }
+          $key = Join-Path $env:RUNNER_TEMP 'echo-panel-signing.p12'
+          try {
+            $env:ECHO_SIGNING_PASSWORD = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(48))
+            Write-Output "::add-mask::$env:ECHO_SIGNING_PASSWORD"
+            & "$env:JAVA_HOME/bin/keytool.exe" -genkeypair -storetype PKCS12 -keystore $key -storepass:env ECHO_SIGNING_PASSWORD -keypass:env ECHO_SIGNING_PASSWORD -alias echo-panel -keyalg RSA -keysize 3072 -validity 10000 -dname 'CN=Echo Panel' -noprompt
+            if ($LASTEXITCODE -ne 0) { throw 'Key generation failed.' }
+            $encoded = [Convert]::ToBase64String([IO.File]::ReadAllBytes($key))
+            Write-Output "::add-mask::$encoded"
+            $env:ECHO_SIGNING_PASSWORD | gh secret set ANDROID_KEYSTORE_PASSWORD --repo $env:GH_REPO
+            if ($LASTEXITCODE -ne 0) { throw 'Cannot save signing password.' }
+            $encoded | gh secret set ANDROID_KEYSTORE_BASE64 --repo $env:GH_REPO
+            if ($LASTEXITCODE -ne 0) { throw 'Cannot save keystore. Initialization is partial; no APK has been signed. Remove the partial password secret before retrying.' }
+            'Persistent signing identity created. Remove SIGNING_ADMIN_TOKEN now.' >> $env:GITHUB_STEP_SUMMARY
+          } finally {
+            if (Test-Path -LiteralPath $key) { Remove-Item -LiteralPath $key -Force }
+            Remove-Item Env:ECHO_SIGNING_PASSWORD -ErrorAction SilentlyContinue
+          }

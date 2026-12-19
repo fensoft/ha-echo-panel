@@ -1,0 +1,21 @@
+import com.fensoft.echopanel.SystemUsage;
+import java.util.Arrays;
+
+public final class SystemUsageTest {
+    private static void check(boolean ok, String message) {
+        if (!ok) throw new AssertionError(message);
+    }
+    public static void main(String[] args) {
+        check(Arrays.equals(new long[]{200, 125}, SystemUsage.parseCpu("cpu  30 10 20 100 25 5 5 5 99 99")),
+                "Guest fields must not be double counted; iowait is not busy CPU");
+        check(SystemUsage.cpuPercent(new long[]{100, 40}, new long[]{200, 65}) == 75, "CPU interval delta");
+        check(SystemUsage.cpuPercent(null, new long[]{200, 65}) == -1, "First reading has no interval");
+        check(SystemUsage.cpuPercent(new long[]{200, 65}, new long[]{200, 65}) == -1, "No elapsed ticks");
+        check(SystemUsage.cpuPercent(new long[]{200, 65}, new long[]{100, 40}) == -1, "Reset counters");
+        check(SystemUsage.ramPercent(1000, 250) == 75, "Available memory includes reclaimable cache");
+        check(SystemUsage.ramPercent(0, 0) == -1, "Unknown total must not divide by zero");
+        try { SystemUsage.parseCpu("cpu0 1 2 3 4"); throw new AssertionError("Per-core line accepted"); }
+        catch (IllegalArgumentException expected) {}
+        System.out.println("PASS: CPU/RAM calculations (8 checks)");
+    }
+}

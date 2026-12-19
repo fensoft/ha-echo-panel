@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back" formatted="false">"Back"</string>
+    <string name="settings" formatted="false">"Settings"</string>
+    <string name="save" formatted="false">"Save"</string>
+    <string name="home" formatted="false">"Home"</string>
+    <string name="display" formatted="false">"Display"</string>
+    <string name="screen" formatted="false">"Screen"</string>
+    <string name="screensaver" formatted="false">"Screensaver"</string>
+    <string name="tools" formatted="false">"Tools"</string>
+    <string name="browser_title">Web browser</string>
+    <string name="dashboard_intro" formatted="false">"Open any HTTP or HTTPS web page: a website, dashboard or local web app. Home Assistant is optional. Sign in if the page requires it."</string>
+    <string name="dashboard_address" formatted="false">"Web page address (http:// or https://)"</string>
+    <string name="reload_dashboard" formatted="false">"Reload dashboard"</string>
+    <string name="scale_help" formatted="false">"Scaling applies only to Echo Panel, including its dashboard."</string>
+    <string name="kiosk_option" formatted="false">"Kiosk mode — hide the toolbar"</string>
+    <string name="kiosk_help" formatted="false">"To exit kiosk mode, hold the upper-left corner or use the MQTT switch in Home Assistant."</string>
+    <string name="enable_mqtt" formatted="false">"Enable MQTT"</string>
+    <string name="mqtt_host" formatted="false">"MQTT server / IP address"</string>
+    <string name="use_tls" formatted="false">"Use TLS"</string>
+    <string name="username" formatted="false">"Username"</string>
+    <string name="password" formatted="false">"Password"</string>
+    <string name="mqtt_help" formatted="false">"Sensors and controls appear in Home Assistant. TLS requires a trusted certificate."</string>
+    <string name="screen_controls" formatted="false">"Screen controls"</string>
+    <string name="start_screensaver" formatted="false">"Start screensaver"</string>
+    <string name="brightness_help" formatted="false">"Brightness applies to this dashboard, not to Alexa Home."</string>
+    <string name="brightness" formatted="false">"Brightness % (1–100)"</string>
+    <string name="auto_brightness" formatted="false">"Automatic brightness"</string>
+    <string name="presence_auto" formatted="false">"Automatic brightness — absence (5 min)"</string>
+    <string name="presence_help" formatted="false">"After 5 minutes of confirmed absence: minimum brightness. After 30 seconds in darkness: screen off if authorized in Tools. Presence or sustained light wakes the screen. Unknown detection: no automatic screen off. Works without MQTT, only on the dashboard."</string>
+    <string name="reset_lux" formatted="false">"Reset threshold to 3 lux"</string>
+    <string name="auto_min" formatted="false">"Automatic minimum % (1–100)"</string>
+    <string name="auto_max" formatted="false">"Automatic maximum % (1–100)"</string>
+    <string name="light_help" formatted="false">"The sensor gradually adjusts brightness. Night dimming sets an upper limit."</string>
+    <string name="idle_minutes" formatted="false">"Screensaver idle timeout in minutes (0 = disabled)"</string>
+    <string name="night_dimming" formatted="false">"Scheduled night dimming"</string>
+    <string name="night_start" formatted="false">"Night starts, hour (0–23)"</string>
+    <string name="night_end" formatted="false">"Night ends, hour (0–23)"</string>
+    <string name="night_brightness" formatted="false">"Night brightness % (1–100)"</string>
+    <string name="custom_screensaver" formatted="false">"Custom screensaver"</string>
+    <string name="show_date" formatted="false">"Show date"</string>
+    <string name="show_weather" formatted="false">"Show weather supplied by HA"</string>
+    <string name="move_clock" formatted="false">"Move the clock gently"</string>
+    <string name="clock_size" formatted="false">"Clock size (24–72)"</string>
+    <string name="color" formatted="false">"Color"</string>
+    <string name="soft_white" formatted="false">"Soft white"</string>
+    <string name="amber" formatted="false">"Amber"</string>
+    <string name="blue" formatted="false">"Blue"</string>
+    <string name="weather_help" formatted="false">"HA sends weather text to echoapps/&lt;id&gt;/weather/set. It expires after 3 hours. Touch the screen to return to the dashboard."</string>
+    <string name="alexa_control" formatted="false">"Control Alexa"</string>
+    <string name="allow_sleep" formatted="false">"Allow screen off"</string>
+    <string name="admin_help" formatted="false">"Allows the MQTT command to turn the screen off. Only screen locking is requested."</string>
+    <string name="admin_unavailable" formatted="false">"Fire OS cannot open the permission dialog. Enable device administration using the ADB command in the installation guide, then check Device → Perm. Screen off is supported once permission is granted."</string>
+    <string name="sleep_already_enabled">Screen off is already allowed. No further activation is needed; Home Assistant screen controls can use this permission.</string>
+    <string name="sleep_permission" formatted="false">"Screen-off permission: "</string>
+    <string name="enabled" formatted="false">"enabled"</string>
+    <string name="not_enabled" formatted="false">"not enabled"</string>
+    <string name="revoke_sleep" formatted="false">"Remove screen-off permission"</string>
+    <string name="sleep_removed" formatted="false">"Screen-off permission removed."</string>
+    <string name="restart_launcher" formatted="false">"Restart launcher"</string>
+    <string name="export_config" formatted="false">"Export configuration"</string>
+    <string name="import_config" formatted="false">"Import configuration"</string>
+    <string name="diagnostics" formatted="false">"Show diagnostics"</string>
+    <string name="broker_error" formatted="false">"Check the server and port (1–65535)"</string>
+    <string name="brightness_error" formatted="false">"Check the brightness limits and clock size."</string>
+    <string name="screen_error" formatted="false">"Check the values in the Screen tab."</string>
+    <string name="connection_prefix" formatted="false">"Connection: "</string>
+    <string name="disabled" formatted="false">"Disabled"</string>
+    <string name="dark_threshold" formatted="false">"Learned darkness threshold: %.2f lux (initial: 3 lux)"</string>
+    <string name="reconnecting" formatted="false">"Reconnecting to the web page…"</string>
+    <string name="network_disconnected" formatted="false">"Network disconnected"</string>
+    <string name="retry_suffix" formatted="false">" — retrying automatically"</string>
+    <string name="settings_suffix" formatted="false">" — check settings"</string>
+    <string name="apps" formatted="false">"Apps"</string>
+    <string name="alexa_home" formatted="false">"Alexa Home"</string>
+    <string name="alexa_home_error" formatted="false">"Alexa Home is unavailable."</string>
+    <string name="exit_kiosk" formatted="false">"Hold to exit kiosk mode"</string>
+    <string name="dashboard_unavailable" formatted="false">"Dashboard unavailable"</string>
+    <string name="dashboard_http" formatted="false">"Dashboard HTTP "</string>
+    <string name="certificate_error" formatted="false">"The certificate cannot be verified"</string>
+    <string name="remote_page_error" formatted="false">"The remote page must belong to the configured HA server."</string>
+    <string name="http_only" formatted="false">"Only HTTP(S) links are allowed in this dashboard."</string>
+    <string name="webview_unavailable" formatted="false">"WebView unavailable. Apps and Alexa Home remain accessible."</string>
+    <string name="setup_dashboard" formatted="false">"Web browser\nOpen Settings to enter any HTTP or HTTPS page address. Home Assistant is optional."</string>
+    <string name="alexa_service" formatted="false">"Service: "</string>
+    <string name="alexa_command" formatted="false">"   •   Command: "</string>
+    <string name="listen_here" formatted="false">"\nListening requested here: "</string>
+    <string name="alexa_voice" formatted="false">"   •   Speech: "</string>
+    <string name="alexa_home_unavailable" formatted="false">"Alexa Home unavailable"</string>
+    <string name="command_hint" formatted="false">"Your command…"</string>
+    <string name="send" formatted="false">"Send"</string>
+    <string name="listen" formatted="false">"Listen"</string>
+    <string name="add_favorite" formatted="false">"+ Favorite"</string>
+    <string name="alexa_help" formatted="false">"Success confirms delivery to Alexa, not the requested effect. Internal processing and listening started elsewhere cannot be observed here. Alexa may require Internet."</string>
+    <string name="command_length" formatted="false">"Enter a command of 1 to 500 characters"</string>
+    <string name="edit" formatted="false">"Edit"</string>
+    <string name="favorites_limit" formatted="false">"Maximum 12 favorites"</string>
+    <string name="button_name" formatted="false">"Button name"</string>
+    <string name="command_alexa" formatted="false">"Alexa command"</string>
+    <string name="new_favorite" formatted="false">"New favorite"</string>
+    <string name="edit_favorite" formatted="false">"Edit favorite"</string>
+    <string name="cancel" formatted="false">"Cancel"</string>
+    <string name="delete" formatted="false">"Delete"</string>
+    <string name="favorite_required" formatted="false">"A name and a command are required"</string>
+    <string name="save_error" formatted="false">"Unable to save"</string>
+    <string name="connected" formatted="false">"connected"</string>
+    <string name="disconnected" formatted="false">"disconnected"</string>
+    <string name="unavailable" formatted="false">"unavailable"</string>
+    <string name="denied" formatted="false">"denied"</string>
+    <string name="idle" formatted="false">"none"</string>
+    <string name="sending" formatted="false">"sending…"</string>
+    <string name="success" formatted="false">"success"</string>
+    <string name="error" formatted="false">"error"</string>
+    <string name="timeout" formatted="false">"timed out"</string>
+    <string name="starting" formatted="false">"starting…"</string>
+    <string name="listening" formatted="false">"in progress"</string>
+    <string name="finished" formatted="false">"finished"</string>
+    <string name="speaking" formatted="false">"speaking"</string>
+    <string name="silent" formatted="false">"silent"</string>
+    <string name="unknown" formatted="false">"unknown"</string>
+    <string name="export" formatted="false">"Export"</string>
+    <string name="import_action" formatted="false">"Import"</string>
+    <string name="config_json_suffix" formatted="false">" JSON configuration"</string>
+    <string name="export_help" formatted="false">"Copy this JSON. Passwords, cookies and URL query parameters are excluded."</string>
+    <string name="import_help" formatted="false">"Paste the exported JSON. It will be validated before any changes."</string>
+    <string name="export_failed" formatted="false">"Export failed"</string>
+    <string name="copy_json" formatted="false">"Copy JSON"</string>
+    <string name="validate_import" formatted="false">"Validate and import"</string>
+    <string name="clipboard_settings" formatted="false">"Echo Panel settings"</string>
+    <string name="config_copied" formatted="false">"Configuration copied"</string>
+    <string name="invalid_config" formatted="false">"Invalid configuration: "</string>
+    <string name="memory_used" formatted="false">" MiB used"</string>
+    <string name="usage_description" formatted="false">"Device CPU and RAM usage"</string>
+    <string name="refresh" formatted="false">"Refresh"</string>
+    <string name="home_description" formatted="false">"Alexa Home: return to the Amazon launcher"</string>
+    <string name="search_apps" formatted="false">"Search apps, packages or activities"</string>
+    <string name="loading_apps" formatted="false">"Loading apps…"</string>
+    <string name="restricted_activity" formatted="false">"This activity is listed, but this app cannot open it."</string>
+    <string name="reading_packages" formatted="false">"Reading installed packages…"</string>
+    <string name="packages_error" formatted="false">"Unable to read packages. Tap Refresh to retry."</string>
+    <string name="packages_hint" formatted="false">" packages · Tap a row for activities; Open launches the app"</string>
+    <string name="activity_error" formatted="false">"Unable to open activity"</string>
+    <string name="activity_error_help" formatted="false">"It may be protected, removed or require additional information.\n\n"</string>
+    <string name="open" formatted="false">"Open"</string>
+    <string name="activities_suffix" formatted="false">" activities"</string>
+    <string name="disabled_suffix" formatted="false">" · Disabled"</string>
+    <string name="tap_launch" formatted="false">"Tap to launch"</string>
+    <string name="app_disabled" formatted="false">"App disabled"</string>
+    <string name="activity_disabled" formatted="false">"Activity disabled"</string>
+    <string name="activity_private" formatted="false">"Private activity"</string>
+    <string name="permission_required" formatted="false">"Permission required"</string>
+    <string name="file_large" formatted="false">"File too large"</string>
+    <string name="format_unsupported" formatted="false">"Unsupported format"</string>
+    <string name="min_above_max" formatted="false">"Minimum exceeds maximum"</string>
+    <string name="invalid_value" formatted="false">"Invalid value: "</string>
+    <string name="scale_unsupported" formatted="false">"Unsupported scale"</string>
+    <string name="export_done" formatted="false">"Settings exported without credentials or login cookies."</string>
+    <string name="transfer_error" formatted="false">"Transfer failed: "</string>
+    <string name="import_confirm" formatted="false">"Import settings?"</string>
+    <string name="import_warning" formatted="false">"Replaces settings. MQTT will be disabled and its credentials cleared. Dashboard login cookies are preserved."</string>
+    <string name="import_failed" formatted="false">"Import failed: "</string>
+    <string name="screensaver_description" formatted="false">"Screensaver — tap to return"</string>
+    <string name="url_error" formatted="false">"Enter an http:// or https:// address without embedded credentials."</string>
+    <string name="command_expected" formatted="false">"Expected text: 1–500 characters"</string>
+    <string name="command_busy" formatted="false">"A command is already in progress"</string>
+    <string name="listen_error" formatted="false">"Listening: error "</string>
+    <string name="listen_busy" formatted="false">"Listening service busy"</string>
+    <string name="language" formatted="false">"Language"</string>
+    <string name="language_system" formatted="false">"Automatic (system)"</string>
+    <string name="language_help" formatted="false">"Language changes after Save. The HA dashboard keeps its own language."</string>
+    <string name="language_invalid" formatted="false">"Unsupported language"</string>
+    <string name="expected_value">"Expected value: "</string>
+    <string name="close_notice">"\n× Close"</string>
+    <string name="mqtt_connecting">Connecting</string>
+    <string name="mqtt_retry">Disconnected; retrying</string>
+    <string name="mqtt_failure">"Connection failed; check the server, credentials and TLS"</string>
+    <string name="admin_label">Echo Panel screen control</string>
+    <string name="perm_tab">Perm</string>
+    <string name="perm_title">Permissions and setup</string>
+    <string name="perm_help">Feature checks for this app only. Technical details and already-granted routine permissions are hidden. No means a feature needs setup; Unknown is not a pass. These checks do not test sensors or services.</string>
+    <string name="perm_refresh">Refresh</string>
+    <string name="perm_yes">Yes</string>
+    <string name="perm_no">No</string>
+    <string name="perm_unknown">Unknown</string>
+    <string name="perm_version">Version: %1$s</string>
+    <string name="perm_system">System app</string>
+    <string name="perm_updated">Updated system app (informational)</string>
+    <string name="perm_privileged">Privileged app</string>
+    <string name="perm_requested">Requested permissions — actual grants</string>
+    <string name="perm_setup">Setup checks</string>
+    <string name="perm_admin">Device administrator active</string>
+    <string name="perm_lock">Screen-lock policy granted</string>
+    <string name="perm_home">Echo Panel is the default Home</string>
+    <string name="perm_home_target">Resolved Home: %1$s</string>
+    <string name="perm_readonly">System partition restored to read-only</string>
+    <string name="perm_details">Show all checks</string>
+    <string name="perm_installation">System / privileged installation</string>
+    <string name="perm_shutter">Camera-shutter diagnostics (DUMP)</string>
+    <string name="perm_presence">Human presence (HDS)</string>
+    <string name="perm_alexa_data">Alexa communication</string>
+    <string name="perm_alexa_text">Alexa text commands</string>
+    <string name="perm_fix_system">Apply the installation guide’s TWRP provisioning step to the package shown above. A normal APK install does not grant this.</string>
+    <string name="perm_fix_dump">Apply the installation guide’s DUMP grant to the package shown above.</string>
+    <string name="perm_fix_admin">Enable screen-lock administration in Tools, or use the installation guide’s device-admin command for this package.</string>
+    <string name="perm_fix_home">After system provisioning, select this package as Home using the installation guide. Optional if you keep Amazon Home.</string>
+    <string name="about">About</string>
+    <string name="about_description">Web browser, app launcher and MQTT companion for Echo Show 5. Home Assistant is optional.</string>
+    <string name="about_version">APK version: %1$s</string>
+    <string name="about_build">Build: %1$d</string>
+    <string name="settings_browser">Browser</string>
+    <string name="settings_connections">Connections</string>
+    <string name="settings_device">Device</string>
+    <string name="settings_interface">Interface</string>
+</resources>

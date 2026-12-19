@@ -1,0 +1,17 @@
+# Downloaded tools, build output, private backups and local signing material.
+/work/
+__pycache__/
+
+# Local design notes and planning documents.
+/SPEC.md
+/docs/superpowers/
+
+# Generated packages and local signing/configuration files.
+*.apk
+*.aab
+*.keystore
+*.jks
+local.properties
+.env
+.env.*
+!.env.example
