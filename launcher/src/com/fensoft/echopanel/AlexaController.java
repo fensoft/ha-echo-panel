@@ -21,12 +21,12 @@ public final class AlexaController implements AlexaMqtt.Actions {
  private final Map<String,ServiceConnection> bindings=new HashMap<>();
  private final Map<String,IBinder> servers=new HashMap<>();
  private Object eventClient;private ClassLoader loader;private int users,epoch;
- private volatile String connection="disconnected",detail="",listening="unknown",speaking="unknown";
+ private volatile String connection="disconnected",detail="",listening="not_requested",speaking="unknown";
  private long listenGeneration,listenAt,speechAt;
  private final Runnable tick=new Runnable(){public void run(){
   if(users==0)return;
   request.expire(SystemClock.elapsedRealtime());
-  if(listenAt>0&&SystemClock.elapsedRealtime()-listenAt>60000){listening="unknown";listenGeneration++;listenAt=0;}
+  if(listenAt>0&&SystemClock.elapsedRealtime()-listenAt>60000){listening="expired";listenGeneration++;listenAt=0;}
   if(SystemClock.elapsedRealtime()-speechAt>10000)speaking="unknown";
   pollSpeech();main.postDelayed(this,2000);
  }};
@@ -34,12 +34,12 @@ public final class AlexaController implements AlexaMqtt.Actions {
  public void acquire(){main.post(()->{if(++users==1){epoch++;bind("event");bind("listen");bind("tts");main.post(tick);}});}
  public void release(){main.post(()->{if(users>0&&--users==0){epoch++;main.removeCallbacks(tick);request.cancel();
   for(ServiceConnection c:bindings.values())try{context.unbindService(c);}catch(RuntimeException ignored){}
-  bindings.clear();servers.clear();teardown();connection="disconnected";listening=speaking="unknown";speechPoll.invalidate();
+  bindings.clear();servers.clear();teardown();connection="disconnected";listening="unavailable";speaking="unknown";speechPoll.invalidate();
  }});}
  private void teardown(){if(eventClient!=null)try{eventClient.getClass().getMethod("teardown").invoke(eventClient);}catch(Exception ignored){}eventClient=null;}
  private void bind(String kind){final int session=epoch;ServiceConnection c=new ServiceConnection(){
   public void onServiceConnected(ComponentName n,IBinder binder){if(session!=epoch)return;servers.put(kind,binder);if(kind.equals("event"))connection="connected";}
-  public void onServiceDisconnected(ComponentName n){if(session!=epoch)return;servers.remove(kind);if(kind.equals("event")){connection="disconnected";teardown();request.cancel();}if(kind.equals("listen")){listening="unknown";listenGeneration++;}if(kind.equals("tts")){speaking="unknown";speechPoll.invalidate();}}
+  public void onServiceDisconnected(ComponentName n){if(session!=epoch)return;servers.remove(kind);if(kind.equals("event")){connection="disconnected";teardown();request.cancel();}if(kind.equals("listen")){listening="unavailable";listenGeneration++;}if(kind.equals("tts")){speaking="unknown";speechPoll.invalidate();}}
  };
   try{if(context.bindService(new Intent("amazon.speech.simclient."+kind+".BIND").setComponent(new ComponentName("amazon.speech.sim","amazon.speech.sim.service.SpeechInteractionService")),c,Context.BIND_AUTO_CREATE))bindings.put(kind,c);else if(kind.equals("event"))connection="unavailable";}
   catch(RuntimeException e){if(kind.equals("event"))connection="denied";detail=kind+": "+e.getClass().getSimpleName();}
@@ -96,5 +96,5 @@ public final class AlexaController implements AlexaMqtt.Actions {
  private static void transact(IBinder server,String descriptor,int code,IBinder callback)throws RemoteException{
   Parcel d=Parcel.obtain(),r=Parcel.obtain();try{d.writeInterfaceToken(descriptor);d.writeStrongBinder(callback);if(!server.transact(code,d,r,0))throw new RemoteException("Unsupported transaction");r.readException();}finally{d.recycle();r.recycle();}
  }
- public JSONObject snapshot(){JSONObject o=new JSONObject();try{o.put("connection",connection).put("command",request.state()).put("detail",detail).put("listen",listening).put("speech",speaking).put("processing","unknown");}catch(Exception ignored){}return o;}
+ public JSONObject snapshot(){JSONObject o=new JSONObject();try{o.put("connection",connection).put("command",request.state()).put("detail",detail).put("listen",listening).put("speech",speaking);}catch(Exception ignored){}return o;}
 }

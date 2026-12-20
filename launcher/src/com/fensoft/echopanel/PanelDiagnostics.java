@@ -13,18 +13,25 @@ public final class PanelDiagnostics {
    WifiInfo wifi=((WifiManager)c.getApplicationContext().getSystemService(Context.WIFI_SERVICE)).getConnectionInfo();
    int signal=wifi==null?-127:wifi.getRssi();
    result.put("wifi",signal>-127&&signal<0?signal:JSONObject.NULL);
-   Double temperature=temperature();result.put("temperature",temperature==null?JSONObject.NULL:temperature);
+
   }catch(Exception ignored){}
   return result;
  }
- private static Double temperature(){
-  File[] zones=new File("/sys/class/thermal").listFiles();if(zones==null)return null;
-  for(File zone:zones)try{
-   if(!"mtktscpu".equals(line(new File(zone,"type"))))continue;
-   double value=Double.parseDouble(line(new File(zone,"temp")))/1000d;
-   if(value>-30&&value<150)return value;
-  }catch(Exception ignored){}
-  return null;
+ /** Read the actual display backlight without requiring root or changing settings. */
+ public static Integer brightness(Context context) {
+  PowerManager power=(PowerManager)context.getSystemService(Context.POWER_SERVICE);
+  if(power!=null&&!power.isInteractive())return 0;
+  java.lang.Process process=null;
+  try {
+   // Let dumpsys enforce the deadline: timed Process.waitFor is unavailable on API 25.
+   process=new ProcessBuilder("/system/bin/dumpsys","-t","2","display").redirectErrorStream(true).start();
+   StringBuilder dump=new StringBuilder();
+   try(BufferedReader reader=new BufferedReader(new InputStreamReader(process.getInputStream()))){
+    String line;
+    while((line=reader.readLine())!=null&&dump.length()<65536)dump.append(line).append('\n');
+   }
+   return SystemUsage.displayBrightness(dump.toString());
+  }catch(IOException|RuntimeException e){return null;}
+  finally{if(process!=null)process.destroy();}
  }
- private static String line(File f)throws IOException{try(BufferedReader r=new BufferedReader(new FileReader(f))){return r.readLine();}}
 }

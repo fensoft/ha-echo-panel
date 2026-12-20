@@ -178,6 +178,15 @@ switching categories keeps unsaved edits, while **Back** leaves without saving.
    enable and save. Use the same broker in
    Home Assistant's MQTT integration; the Echo device appears automatically.
    Send MQTT commands without retain.
+
+   Actual screen brightness is reported even outside the panel. Alexa listening
+   reports `not_requested` before an app-initiated request and `expired` after
+   its observation window ends. CPU temperature, Alexa processing, and raw HDS
+   confidence/timestamp entities are not exposed because they are unsupported
+   or not useful readings; existing discovery entries are removed on reconnect.
+   Buttons can show `unknown` until first pressed (their state is the last press
+   time). Presence stays unavailable when Amazon's HDS service reports an error;
+   this must not be interpreted as an empty room.
 5. **Alexa:** use the toolbar button or **Connections → Control Alexa** for
    commands, favorites, Stop and Listen.
    Alexa may still require Internet access.

@@ -22,7 +22,9 @@ public final class AlexaMqttTest {
   check(actions.equals(Arrays.asList("Quelle heure est-il ?","Stop","LISTEN")));
   bridge.discovery(new JSONObject().put("identifiers",new org.json.JSONArray().put("test")));
   check(published.size()==8);
+  check("".equals(published.get("homeassistant/sensor/test/alexa_processing/config")));
   for(String topic:published.keySet()){
+   if(published.get(topic).isEmpty())continue; // Retained discovery tombstone.
    JSONObject config=new JSONObject(published.get(topic));check(config.getString("availability_topic").equals("echoapps/test/availability"));
    if(config.has("command_topic"))check(!config.getBoolean("retain"));
   }

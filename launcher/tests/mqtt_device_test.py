@@ -154,10 +154,7 @@ async def main():
         diagnostic = json.loads(received[base + "/diagnostics"])
         assert diagnostic["uptime"] > 0 and diagnostic["storage"] > 0
         print(
-            "PASS: diagnostics received; Wi-Fi/temperature: "
-            + str(diagnostic.get("wifi"))
-            + "/"
-            + str(diagnostic.get("temperature")),
+            "PASS: diagnostics received; Wi-Fi: " + str(diagnostic.get("wifi")),
             flush=True,
         )
         monitor.publish(base + "/brightness/set", "70", 1)

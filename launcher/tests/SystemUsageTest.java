@@ -16,6 +16,13 @@ public final class SystemUsageTest {
         check(SystemUsage.ramPercent(0, 0) == -1, "Unknown total must not divide by zero");
         try { SystemUsage.parseCpu("cpu0 1 2 3 4"); throw new AssertionError("Per-core line accepted"); }
         catch (IllegalArgumentException expected) {}
-        System.out.println("PASS: CPU/RAM calculations (8 checks)");
+        check(SystemUsage.displayBrightness("  mScreenBrightness=141\n") == 55, "Actual display brightness");
+        check(SystemUsage.displayBrightness("mScreenBrightness=0\n") == 0, "Screen off");
+        check(SystemUsage.displayBrightness("mScreenBrightness=255\n") == 100, "Maximum brightness");
+        check(SystemUsage.displayBrightness("mScreenBrightness=256\n") == null, "Reject unsupported scale");
+        check(SystemUsage.displayBrightness("screenBrightness=90\nmScreenBrightnessDozeConfig=1") == null, "Do not read target or configuration values");
+        check(SystemUsage.displayBrightness("Permission Denial") == null, "Missing permission is not zero");
+        check(SystemUsage.displayBrightness("mScreenBrightness=0.5") == null, "Reject floating point scale");
+        System.out.println("PASS: CPU/RAM and actual display brightness parsing");
     }
 }

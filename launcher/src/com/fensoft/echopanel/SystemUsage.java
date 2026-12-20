@@ -2,6 +2,17 @@ package com.fensoft.echopanel;
 
 public final class SystemUsage {
     private SystemUsage() {}
+    /** Fire OS 7.1 display power state uses an integer backlight scale of 0..255. */
+    public static Integer displayBrightness(String dump) {
+        if (dump == null) return null;
+        java.util.regex.Matcher value = java.util.regex.Pattern.compile(
+                "(?m)^\\s*mScreenBrightness=(\\d+)\\s*$").matcher(dump);
+        if (!value.find()) return null;
+        try {
+            int raw = Integer.parseInt(value.group(1));
+            return raw <= 255 ? Math.round(raw * 100f / 255f) : null;
+        } catch (NumberFormatException ignored) { return null; }
+    }
     public static long[] parseCpu(String line) {
         if (line == null) throw new IllegalArgumentException("Missing CPU counters");
         String[] parts = line.trim().split("\\s+");

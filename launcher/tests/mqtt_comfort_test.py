@@ -6,6 +6,7 @@ import asyncio
 import json
 import os
 import pathlib
+import re
 import subprocess
 import time
 import xml.etree.ElementTree as ET
@@ -115,8 +116,12 @@ async def main():
             and json.loads(received[base + "/panel"]).get("illuminance") is not None
         )
         info = json.loads(received[base + "/panel"])
-        assert 20 <= info["effective_brightness"] <= 50, info
-        print("PASS: ambient lux and auto brightness:", info, flush=True)
+        display_dump = adb("shell", "dumpsys", "display").decode()
+        backlight = re.search(r"(?m)^\s*mScreenBrightness=(\d+)\s*$", display_dump)
+        assert backlight, "No actual display backlight in dumpsys output"
+        actual_percent = round(int(backlight.group(1)) * 100 / 255)
+        assert abs(info["effective_brightness"] - actual_percent) <= 2, info
+        print("PASS: ambient lux and actual display brightness:", info, flush=True)
         await wait_for(lambda: base + "/human" in received)
         print("HDS:", received[base + "/human"], flush=True)
         for key in [
@@ -124,7 +129,6 @@ async def main():
             "effective_brightness",
             "human_connection",
             "human_mode",
-            "human_confidence",
             "human_events",
         ]:
             assert (

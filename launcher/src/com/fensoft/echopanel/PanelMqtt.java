@@ -13,6 +13,7 @@ public final class PanelMqtt {
   sender.send("homeassistant/"+domain+"/"+id+"/"+key+"/config",o.toString());
  }
  public void discovery(JSONObject device)throws Exception{
+  for(String retired:new String[]{"temperature","human_confidence","human_event_ms","human_source_ms","human_utc_ms"})sender.send("homeassistant/sensor/"+id+"/"+retired+"/config","");
   config("number","brightness",new JSONObject().put("name","Consigne de luminosité").put("command_topic",base+"/brightness/set").put("state_topic",base+"/brightness/state").put("min",1).put("max",100).put("unit_of_measurement","%").put("mode","slider"),device);
   config("switch","screen",new JSONObject().put("name","Écran").put("command_topic",base+"/screen/set").put("state_topic",base+"/screen/state").put("icon","mdi:monitor"),device);
   config("switch","auto_return",new JSONObject().put("name","Retour automatique à Echo Panel (15 s)").put("command_topic",base+"/auto_return/set").put("state_topic",base+"/auto_return/state").put("payload_on","ON").put("payload_off","OFF").put("retain",false).put("icon","mdi:home-clock").put("entity_category","config"),device);
@@ -22,11 +23,11 @@ public final class PanelMqtt {
   config("text","page",new JSONObject().put("name","Page du tableau de bord").put("command_topic",base+"/page/set").put("state_topic",base+"/page/state").put("max",255),device);
   String[] keys={"reload","home","alexa","restart"};String[] names={"Recharger le tableau de bord","Afficher le tableau de bord","Accueil Alexa","Redémarrer le lanceur"};
   for(int n=0;n<keys.length;n++)config("button",keys[n],new JSONObject().put("name",names[n]).put("command_topic",base+"/"+keys[n]+"/set").put("entity_category","config"),device);
-  String[] metrics={"uptime","storage","wifi","temperature"};String[] labels={"Durée de fonctionnement","Stockage disponible","Signal Wi-Fi","Température CPU"};String[] units={"s","MiB","dBm","\u00B0C"};
+  String[] metrics={"uptime","storage","wifi"};String[] labels={"Durée de fonctionnement","Stockage disponible","Signal Wi-Fi"};String[] units={"s","MiB","dBm"};
   for(int n=0;n<metrics.length;n++){
    JSONObject o=new JSONObject().put("name",labels[n]).put("state_topic",base+"/diagnostics").put("value_template","{{ value_json."+metrics[n]+" | default(none) }}")
     .put("unit_of_measurement",units[n]).put("entity_category","diagnostic").put("state_class","measurement").put("expire_after",45);
-   if(n==3)o.put("device_class","temperature");
+
    config("sensor",metrics[n],o,device);
   }
   String[] panelKeys={"illuminance","effective_brightness","panel_mode","version"};
@@ -38,12 +39,13 @@ public final class PanelMqtt {
    config("sensor",panelKeys[n],o,device);
   }
   config("binary_sensor","screensaver_active",new JSONObject().put("name","Économiseur actif").put("state_topic",base+"/panel").put("value_template","{{ value_json.screensaver }}").put("payload_on","ON").put("payload_off","OFF").put("expire_after",45),device);
-  String[] humanKeys={"connection","mode","result","confidence","error","age","events","event_ms","source_ms","utc_ms"};
-  String[] humanNames={"HDS connexion","HDS mode","HDS dernier résultat","HDS confiance brute","HDS erreur","HDS âge du dernier événement","HDS événements reçus","HDS horodatage événement brut","HDS horodatage source brut","HDS horodatage UTC brut"};
+  String[] humanKeys={"connection","mode","result","error","age","events"};
+  String[] humanNames={"HDS connexion","HDS mode","HDS dernier résultat","HDS erreur","HDS âge du dernier événement","HDS événements reçus"};
   for(int n=0;n<humanKeys.length;n++){
+
    JSONObject o=new JSONObject().put("name",humanNames[n]).put("state_topic",base+"/human").put("value_template","{{ value_json."+humanKeys[n]+" }}").put("entity_category","diagnostic").put("expire_after",45);
-   if(n==5)o.put("unit_of_measurement","s");
-   if(n>=7)o.put("unit_of_measurement","ms").put("enabled_by_default",false);
+   if(humanKeys[n].equals("age"))o.put("unit_of_measurement","s");
+
    config("sensor","human_"+humanKeys[n],o,device);
   }
   config("binary_sensor","human_service",new JSONObject().put("name","Service HDS actif").put("state_topic",base+"/human").put("value_template","{{ value_json.service_active }}").put("payload_on","ON").put("payload_off","OFF").put("entity_category","diagnostic").put("expire_after",45),device);
@@ -88,9 +90,10 @@ public final class PanelMqtt {
   try{page=new java.net.URI(page).getPath();}catch(Exception e){page="";}
   sender.send(base+"/page/state",page==null?"":page);
   Float lux=AmbientLight.value();
+  Integer actualBrightness=PanelDiagnostics.brightness(c);
   JSONObject panel=new JSONObject().put("illuminance",lux==null?JSONObject.NULL:lux)
    .put("presence_light",PresenceLightService.state).put("dark_lux_min",p.getFloat("presence_lux_min",3))
-   .put("effective_brightness",PanelScreen.foreground?PanelScreen.effectiveBrightness:JSONObject.NULL)
+   .put("effective_brightness",actualBrightness!=null?actualBrightness:JSONObject.NULL)
    .put("panel_mode",PanelScreen.foreground?(PanelScreen.screensaver?"screensaver":"dashboard"):"background")
    .put("screensaver",PanelScreen.screensaver?"ON":"OFF")
    .put("version",c.getPackageManager().getPackageInfo(c.getPackageName(),0).versionName);
