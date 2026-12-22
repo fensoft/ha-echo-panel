@@ -12,6 +12,30 @@ Documentation is English; the native application supports English and French.
 
 APK: `echo-panel.apk`. Package: `com.fensoft.echopanel`.
 
+## Diagnostics on Echo Show 5 (2nd gen)
+
+Echo Panel shares one HDS subscription. With DUMP granted it checks Fire OS
+CPU reports every 10 seconds. Reports can be several minutes apart. A fresh
+average of at least 90% of one core over at least 60 seconds, or losing the
+service connection, suspends the subscription for five minutes. Presence is
+unknown during that time. MQTT `human` includes `cpu_percent_core` (-1 when
+unavailable) and `cooldown_ms`. Check `adb logcat -s EchoHDS EchoHDSWatch`.
+
+Amazon ECS may keep detection active independently. For device-wide intervention
+on this Fire OS build, run the optional shell monitor from the repo root:
+
+```powershell
+adb push launcher/hds-watch.sh /data/local/tmp/echo-hds.sh
+adb shell 'nohup sh /data/local/tmp/echo-hds.sh </dev/null >/data/local/tmp/echo-hds.log 2>&1 &'
+```
+
+While Echo Panel runs, this samples HDS process CPU every 10 seconds and
+force-stops only com.amazon.knight.hds after 60 continuous seconds at or above
+90% of a core. This interrupts Amazon presence features too. It waits five
+minutes before monitoring again; Amazon may restart HDS sooner. The shell
+monitor ends at reboot. To stop it earlier, verify the PID in
+`/data/local/tmp/echo-hds.pid` belongs to the monitor before sending TERM.
+
 ## Screenshots
 
 Captured on an Echo Show 5 (2nd generation), with the app in English.

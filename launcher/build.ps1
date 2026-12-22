@@ -111,6 +111,10 @@ Invoke-Checked $javac @(
     (Join-Path $PSScriptRoot 'tests/SystemUsageTest.java')
 )
 Invoke-Checked $java @('-cp', $tests, 'SystemUsageTest')
+Invoke-Checked $javac @('-d', $tests,
+    (Join-Path $PSScriptRoot 'src/com/fensoft/echopanel/HdsGuard.java'),
+    (Join-Path $PSScriptRoot 'tests/HdsGuardTest.java'))
+Invoke-Checked $java @('-cp', $tests, 'HdsGuardTest')
 Invoke-Checked $javac @(
     '-encoding',
     'UTF-8',

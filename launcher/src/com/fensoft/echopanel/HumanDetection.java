@@ -4,8 +4,120 @@ import android.content.pm.PackageManager;
 import android.os.*;
 import org.json.JSONObject;
 import java.util.concurrent.*;
-/** Read-only adapter for the HDS Binder ABI inspected on cronos. No control methods. */
+import java.io.*;
+import android.util.Log;
+
+/** Both services acquire the same subscription on the main looper. */
 public final class HumanDetection {
+    private static final Handler MAIN=new Handler(Looper.getMainLooper());
+    private static final HdsGuard GUARD=new HdsGuard();
+    private static volatile HdsClient client;
+    static volatile String cpuReport="";
+    private static volatile String reason="cpu_overload";
+    private static ScheduledExecutorService monitor;
+    private static int users;
+    private final Context app;
+    private boolean active;
+
+    public HumanDetection(Context context) { app=context.getApplicationContext(); }
+
+    public void start() {
+        if (active) return;
+        active=true;
+        if (++users!=1) return;
+        ScheduledExecutorService run=monitor=Executors.newSingleThreadScheduledExecutor();
+        Context context=app;
+        Runnable poll=()->{
+            String cpu=readCpu();
+            cpuReport=cpu;
+            long now=SystemClock.elapsedRealtime();
+            MAIN.post(()->{
+                if (monitor!=run) return;
+                if (GUARD.sample(now,cpu)) {
+                    reason="cpu_overload";
+                    Log.w("EchoHDS","Sustained overload; releasing subscription for 300s");
+                    disconnect();
+                }
+                Log.i("EchoHDS","cpu="+GUARD.percent+" cooldown_ms="+GUARD.remaining(now));
+                connect(context);
+            });
+        };
+        connect(context);
+        run.scheduleWithFixedDelay(poll,0,10,TimeUnit.SECONDS);
+    }
+
+    private static String readCpu() {
+        java.lang.Process process=null;
+        try {
+            process=new ProcessBuilder("/system/bin/dumpsys","-t","2","cpuinfo")
+                .redirectErrorStream(true).start();
+            StringBuilder report=new StringBuilder();
+            try (BufferedReader in=new BufferedReader(new InputStreamReader(process.getInputStream()))) {
+                for (String line; (line=in.readLine())!=null;) {
+                    if (line.startsWith("CPU usage from") || line.contains("/com.amazon.knight.hds:")
+                            || line.contains(":sandboxed_process"))
+                        report.append(line).append('\n');
+                }
+            }
+            if (process.waitFor()==0) return report.toString();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (IOException e) {
+            Log.w("EchoHDS","CPU unavailable",e);
+        } finally {
+            if (process!=null) process.destroy();
+        }
+        return "";
+    }
+
+    private static void connect(Context context) {
+        if (client!=null || GUARD.remaining(SystemClock.elapsedRealtime())>0) return;
+        client=new HdsClient(context);
+        client.start();
+    }
+
+    private static void disconnect() {
+        HdsClient old=client;
+        client=null;
+        if (old!=null) old.stop();
+    }
+
+    static void serviceLost(HdsClient lost) {
+        if (client!=lost) return;
+        reason="service_disconnected";
+        GUARD.pause(SystemClock.elapsedRealtime());
+        disconnect();
+    }
+
+    public void stop() {
+        if (!active) return;
+        active=false;
+        if (--users!=0) return;
+        monitor.shutdownNow();
+        monitor=null;
+        GUARD.sample(SystemClock.elapsedRealtime(),"");
+        disconnect();
+    }
+
+    public String presence() {
+        HdsClient current=client;
+        return current==null ? "unknown" : current.presence();
+    }
+
+    public JSONObject snapshot() {
+        HdsClient current=client;
+        JSONObject o=current==null ? new JSONObject() : current.snapshot();
+        try {
+            if (current==null) o.put("connection","cooldown").put("presence","unknown")
+                .put("result","unknown").put("mode","unknown").put("error",reason)
+                .put("service_active","unknown").put("events",0).put("age",JSONObject.NULL).put("confidence",JSONObject.NULL);
+            o.put("cpu_percent_core",GUARD.percent).put("cooldown_ms",GUARD.remaining(SystemClock.elapsedRealtime()));
+        } catch (org.json.JSONException ignored) {}
+        return o;
+    }
+}
+/** Read-only adapter for the HDS Binder ABI inspected on cronos. No control methods. */
+final class HdsClient {
  private static final String PREFIX="com.amazon.knight.hds.";
  private final Context context;
  private final ThreadPoolExecutor worker=new ThreadPoolExecutor(1,1,0,TimeUnit.SECONDS,new ArrayBlockingQueue<Runnable>(8),new ThreadPoolExecutor.DiscardPolicy());
@@ -23,9 +135,12 @@ public final class HumanDetection {
  };
  private final ServiceConnection binding=new ServiceConnection(){
   public void onServiceConnected(ComponentName name,IBinder service){remote=service;connection="connected";worker.execute(()->{try{client(service,1);}catch(Exception e){connection="error";}});}
-  public void onServiceDisconnected(ComponentName name){remote=null;connection="disconnected";received=0;}
+  public void onServiceDisconnected(ComponentName name){
+   remote=null;connection="disconnected";received=0;
+   HumanDetection.serviceLost(HdsClient.this);
+  }
  };
- public HumanDetection(Context c){context=c;}
+ HdsClient(Context c){context=c;}
  public void start(){
   if(context.checkSelfPermission(PREFIX+"permission.GET_HUMAN_PRESENCE_EVENTS")!=PackageManager.PERMISSION_GRANTED){connection="permission_denied";return;}
   try{bound=context.bindService(new Intent().setComponent(new ComponentName("com.amazon.knight.hds",PREFIX+"HDClientService")),binding,Context.BIND_AUTO_CREATE);if(!bound)connection="indisponible";}
@@ -47,7 +162,7 @@ public final class HumanDetection {
  }catch(Exception e){connection="read_error";received=0;}}
  public String presence(){
   long age=received==0?-1:SystemClock.elapsedRealtime()-received;
-  boolean fresh=age>=0&&age<120000&&"connected".equals(connection)&&!"DISABLED".equals(mode);
+  boolean fresh=!stopped&&age>=0&&age<120000&&"connected".equals(connection)&&!"DISABLED".equals(mode);
   return fresh&&"PRESENCE_DETECTED".equals(status)?"ON":fresh&&("PRESENCE_ABSENT".equals(status)||"ABSENCE_DETECTED".equals(status))?"OFF":"unknown";
  }
  public JSONObject snapshot(){JSONObject o=new JSONObject();try{
