@@ -14,6 +14,13 @@ APK: `echo-panel.apk`. Package: `com.fensoft.echopanel`.
 
 ## Diagnostics on Echo Show 5 (2nd gen)
 
+Enable **Débogage Chromium** under the Echo Show device's configuration in
+Home Assistant to inspect the dashboard at `chrome://inspect/#devices` over
+authorized USB ADB. Turn it off after use: DevTools can read and modify the
+signed-in page. The switch defaults to OFF on process or MQTT service restart.
+Send non-retained ON/OFF to `echoapps/<id>/web_debug/set`; the applied state
+is published to `echoapps/<id>/web_debug/state`. CPU monitoring is independent.
+
 Echo Panel shares one HDS subscription. With DUMP granted it checks Fire OS
 CPU reports every 10 seconds. Reports can be several minutes apart. A fresh
 average of at least 90% of one core over at least 60 seconds, or losing the
@@ -35,6 +42,20 @@ force-stops only com.amazon.knight.hds after 60 continuous seconds at or above
 minutes before monitoring again; Amazon may restart HDS sooner. The shell
 monitor ends at reboot. To stop it earlier, verify the PID in
 `/data/local/tmp/echo-hds.pid` belongs to the monitor before sending TERM.
+
+The MQTT topic `echoapps/<id>/state` includes `web_cpu` (Home Assistant
+**CPU WebView**), the dashboard renderer's share of total CPU capacity,
+and `web_cpu_age_s`, the sample age in seconds. One busy core is 25% on
+the four-core Show. Missing or expired measurements are null, not zero.
+For 10-second samples until reboot, run this optional read-only sampler:
+
+```powershell
+adb push launcher/web-cpu.sh /data/local/tmp/echo-web-cpu.sh
+adb shell 'nohup sh /data/local/tmp/echo-web-cpu.sh </dev/null >/data/local/tmp/echo-web-cpu.log 2>&1 &'
+```
+
+Without a recent sample, Echo Panel uses the Fire OS CPU report for the
+same renderer PID (DUMP required, maximum report age ten minutes).
 
 ## Screenshots
 

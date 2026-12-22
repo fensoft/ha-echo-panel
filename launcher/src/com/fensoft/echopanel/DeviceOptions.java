@@ -9,7 +9,9 @@ public final class DeviceOptions {
    return u.toString();
   } catch(Exception e) { throw new IllegalArgumentException("Saisissez le serveur MQTT et un port entre 1 et 65535 (sans préfixe URL)."); }
  }
- public static Boolean kiosk(String command) { return "ON".equals(command)?Boolean.TRUE:"OFF".equals(command)?Boolean.FALSE:null; }
+ private static Boolean switchValue(String command) { return "ON".equals(command)?Boolean.TRUE:"OFF".equals(command)?Boolean.FALSE:null; }
+ public static Boolean kiosk(String command) { return switchValue(command); }
+ public static Boolean webDebug(String command,boolean retained) { return retained ? null : switchValue(command); }
  public static int scale(int value) { return value==125 || value==150 || value==175 ? value:100; }
  public static String shutter(String policy) {
   java.util.regex.Matcher m=java.util.regex.Pattern.compile("\\bmCameraLensCoverState=(-?\\d+)\\b").matcher(policy);

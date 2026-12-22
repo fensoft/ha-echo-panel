@@ -106,10 +106,10 @@ async def main():
             lambda: base + "/state" in received
             and json.loads(received[base + "/state"]).get("cpu") is not None
         )
-        for kind in ["cpu", "ram", "kiosk"]:
+        for kind in ["cpu", "web_cpu", "ram", "kiosk", "web_debug"]:
             topic = (
                 "homeassistant/"
-                + ("switch" if kind == "kiosk" else "sensor")
+                + ("switch" if kind in ("kiosk", "web_debug") else "sensor")
                 + "/"
                 + device_id
                 + "/"
@@ -117,10 +117,18 @@ async def main():
                 + "/config"
             )
             assert json.loads(received[topic])["device"]["identifiers"] == [device_id]
+        assert received[base + "/web_debug/state"] == "OFF"
+        for command in ("ON", "OFF"):
+            monitor.publish(base + "/web_debug/set", command, 1)
+            await wait_for(lambda: received.get(base + "/web_debug/state") == command)
+            pid = adb("shell", "pidof", "com.fensoft.echopanel").strip()
+            sockets = adb("shell", "cat", "/proc/net/unix")
+            assert (b"webview_devtools_remote_" + pid in sockets) == (command == "ON")
         state = json.loads(received[base + "/state"])
         assert 0 <= state["cpu"] <= 100 and 0 <= state["ram"] <= 100
+        assert state["web_cpu"] is None or 0 <= state["web_cpu"] <= 100
         print(
-            "PASS: discovery grouped three entities; live CPU/RAM percentages",
+            "PASS: discovery, WebView debug toggle and CPU/WebView/RAM percentages",
             flush=True,
         )
         await wait_for(

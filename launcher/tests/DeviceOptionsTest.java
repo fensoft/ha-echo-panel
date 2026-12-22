@@ -1,6 +1,8 @@
 import com.fensoft.echopanel.DeviceOptions;
 public class DeviceOptionsTest {
  public static void main(String[] args) {
+  if(DeviceOptions.webDebug("ON",false)!=Boolean.TRUE || DeviceOptions.webDebug("OFF",false)!=Boolean.FALSE
+      || DeviceOptions.webDebug("ON",true)!=null || DeviceOptions.webDebug("1",false)!=null) throw new AssertionError();
   if (!DeviceOptions.broker("192.168.1.2",1883,false).equals("tcp://192.168.1.2:1883")) throw new AssertionError();
   if (!DeviceOptions.broker("mqtt.example",8883,true).equals("ssl://mqtt.example:8883")) throw new AssertionError();
   for(String host : new String[]{"", "user:pass@host", "https://host", "bad host", "host/path"}) {

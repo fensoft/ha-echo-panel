@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.fensoft.echopanel" android:versionCode="20" android:versionName="2.3.3">
+    package="com.fensoft.echopanel" android:versionCode="21" android:versionName="2.4.0">
     <uses-sdk android:minSdkVersion="25" android:targetSdkVersion="25" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />

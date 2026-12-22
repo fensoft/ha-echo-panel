@@ -2,6 +2,25 @@ package com.fensoft.echopanel;
 
 public final class SystemUsage {
     private SystemUsage() {}
+    public static double liveWebCpu(int pid,int sampledPid,long age,int used,int elapsed,int cores) {
+        if (pid<=0 || pid!=sampledPid || age<0 || age>20000 || used<0 ||
+                elapsed<=0 || elapsed>1500 || cores<=0) return -1;
+        return Math.min(100, Math.round(1000.0*used/elapsed/cores)/10.0);
+    }
+    public static long reportAge(String report) {
+        java.util.regex.Matcher m=java.util.regex.Pattern.compile(
+            "CPU usage from \\d+ms to (\\d+)ms ago").matcher(report);
+        return m.find() ? Long.parseLong(m.group(1)) : -1;
+    }
+
+    public static double webCpu(String report, int pid, int cores) {
+        long age=reportAge(report);
+        if (pid<=0 || cores<=0 || age<0 || age>600000) return -1;
+        java.util.regex.Matcher m=java.util.regex.Pattern.compile(
+            "(?m)^\\s*(\\d+(?:\\.\\d+)?)% "+pid+"/[^\\s]+:sandboxed_process\\d+:").matcher(report);
+        if (!m.find()) return -1;
+        return Math.min(100, Math.round(Double.parseDouble(m.group(1))*10/cores)/10.0);
+    }
     /** Fire OS 7.1 display power state uses an integer backlight scale of 0..255. */
     public static Integer displayBrightness(String dump) {
         if (dump == null) return null;
