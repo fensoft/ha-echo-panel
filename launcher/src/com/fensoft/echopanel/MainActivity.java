@@ -78,6 +78,9 @@ public final class MainActivity extends ScaledActivity {
     };
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        // Keep Fire OS ClockDream behind the dashboard and its own clock overlay.
+        // Android releases this request when the window is no longer visible.
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LOCKED);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(1);

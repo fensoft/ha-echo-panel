@@ -5,6 +5,9 @@ Echo Show 5 (2nd generation). The browser can display any HTTP/HTTPS web page:
 a website, dashboard or local web app. **Home Assistant is optional**, not a
 requirement for browsing. Page compatibility depends on the device’s WebView.
 Amazon Alexa Home stays installed.
+While the dashboard or its built-in clock is visible, Echo Panel prevents
+Amazon's idle clock from taking over. Other apps keep their normal sleep
+settings. Explicit screen-off commands still apply.
 Documentation is English; the native application supports English and French.
 
 APK: `echo-panel.apk`. Package: `com.fensoft.echopanel`.
